@@ -8,7 +8,5 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     include: ['src/**/*.test.{ts,tsx}'],
-    // Avoid undici@8 bug in vitest 5.x fork workers
-    pool: 'threads',
   },
 })
