@@ -1,4 +1,4 @@
-// Test setup: import jest-dom matchers and mock crypto for jsdom
+// Test setup: import jest-dom matchers and polyfill browser APIs for jsdom
 import '@testing-library/jest-dom'
 import { JSDOM } from 'jsdom'
 
