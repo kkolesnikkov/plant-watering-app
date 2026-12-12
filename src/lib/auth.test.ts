@@ -50,13 +50,10 @@ describe('auth - register', () => {
 describe('auth - login', () => {
   let email: string
 
-  beforeAll(() => {
+  beforeAll(async () => {
     window.localStorage.clear()
     email = uniqueEmail()
-    // registerUser очищает localStorage после себя, но после registration localStorage
-    // заполнен данными пользователя. login будет работать с ними.
-    // Но чтобы не было конфликта с предыдущим тестом, создадим нового юзера:
-    // registerUser уже создал и залогинил пользователя.
+    await registerUser(email, 'SecurePass123')
   })
 
   afterAll(() => {
@@ -79,7 +76,8 @@ describe('auth - login', () => {
     ).rejects.toThrow('Неверный email или пароль')
   })
 
-  it('currentUser возвращает залогиненного пользователя', async () => {
+  it('currentUser возвращает залогиненного пользователя', () => {
+    // registerUser в beforeAll уже установил сессию
     const user = currentUser()
     expect(user).not.toBeNull()
     expect(user!.email).toBe(email)
@@ -129,13 +127,13 @@ describe('auth - password security', () => {
     expect(user1.passwordHash).not.toBe(user2.passwordHash)
   })
 
-  it('один пароль → одинаковый хеш для разных пользователей', async () => {
+  it('PBKDF2 использует random salt — хеши разные даже при одинаковом пароле', async () => {
     const email1 = uniqueEmail()
     const email2 = uniqueEmail()
     const user1 = await registerUser(email1, 'SamePass')
     const user2 = await registerUser(email2, 'SamePass')
-    // hash одинаковый, salt разный
-    expect(user1.passwordHash).toBe(user2.passwordHash)
+    // hash разный из-за random salt
+    expect(user1.passwordHash).not.toBe(user2.passwordHash)
     expect(user1.salt).not.toBe(user2.salt)
     expect(user1.iterations).toBe(120_000)
   })

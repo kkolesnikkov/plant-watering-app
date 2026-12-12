@@ -35,8 +35,8 @@ describe('addDaysISO', () => {
 
 describe('formatDayWithWeekday', () => {
   it('форматирует дату с днём недели', () => {
-    // 2025-12-12 — это суббота → 'сб'
-    expect(formatDayWithWeekday('2025-12-12')).toBe('12 дек, сб')
+    // 2025-12-13 — это суббота → 'сб'
+    expect(formatDayWithWeekday('2025-12-13')).toBe('13 дек, сб')
   })
   it('другая дата', () => {
     // 2026-06-15 — это понедельник → 'пн'

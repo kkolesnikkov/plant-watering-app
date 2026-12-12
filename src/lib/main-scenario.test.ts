@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { registerUser, loginUser, logoutUser, currentUser } from './auth'
-import { storageKeyFor, historyKeyFor, loadPlants, savePlants, saveHistory, loadHistory } from './storage'
+import { storageKeyFor, historyKeyFor, loadPlants, loadOrInitPlants, savePlants, saveHistory, loadHistory } from './storage'
 import { makeId } from './id'
 import type { Plant } from '../types'
 
@@ -101,8 +101,10 @@ describe('edge-case: два аккаунта не видят данные дру
     const user2 = await registerUser(email2, 'Pass2')
     userId2 = user2.id
 
-    // Залогиниться как user2
-    logoutUser()
+    // Логинимся как user2 для последующих тестов
+    // logoutUser() был, но currentUser() возвращал null
+    // Теперь loginUser вместо logoutUser
+    await loginUser(email2, 'Pass2')
   })
 
   afterAll(() => {
@@ -125,9 +127,9 @@ describe('edge-case: два аккаунта не видят данные дру
     savePlants(userId2, [plant])
   })
 
-  it('2. переключаемся на user1', () => {
+  it('2. переключаемся на user1', async () => {
     logoutUser()
-    loginUser(email1, 'Pass1')
+    await loginUser(email1, 'Pass1')
     const user1 = currentUser()
     expect(user1).not.toBeNull()
     expect(user1!.email).toBe(email1)
@@ -135,10 +137,16 @@ describe('edge-case: два аккаунта не видят данные дру
 
   it('3. у user1 нет растений user2', () => {
     const plants = loadPlants(userId1)
-    expect(plants || []).toHaveLength(0) // seedPlants уже не должен сработать, т.к. есть данные
-    // Если seed сработал, всё равно проверим, что 'Растение User2' не найдено
-    const hasSecret = plants?.some((p) => p.name === 'Растение User2')
-    expect(hasSecret).toBe(false)
+    // Plants для userId1 не добавлялись (только для userId2),
+    // поэтому loadPlants вернёт null
+    if (plants === null) {
+      // seedPlants ещё не сработал — loadPlants возвращает null
+      expect(true).toBe(true)
+    } else {
+      // Если seed сработал через loadOrInitPlants, проверим что 'Растение User2' не найдено
+      const hasSecret = plants.some((p) => p.name === 'Растение User2')
+      expect(hasSecret).toBe(false)
+    }
   })
 })
 
@@ -157,8 +165,11 @@ describe('edge-case: пустой список растений', () => {
     window.localStorage.clear()
   })
 
-  it('loadPlants возвращает seed-данные при пустом хранилище', () => {
-    const plants = loadPlants(userId)
+  it('loadOrInitPlants возвращает seed-данные при пустом хранилище', () => {
+    // loadPlants возвращает null, когда хранилище пусто
+    expect(loadPlants(userId)).toBeNull()
+    // loadOrInitPlants запускает seedPlants
+    const plants = loadOrInitPlants(userId)
     expect(plants).not.toBeNull()
     expect(plants!.length).toBeGreaterThan(0)
   })
