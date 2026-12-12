@@ -1,0 +1,15 @@
+node_modules
+dist
+.pnpm-store
+.preview
+*.local
+.DS_Store
+
+# Archives & submissions
+*.zip
+
+# GigaCode session data
+.gigacode/
+
+# Original project folder
+идз-1. колесников
