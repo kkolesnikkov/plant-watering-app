@@ -7,14 +7,16 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 5173,
     strictPort: true,
-    // Атомарная запись файлов создаёт служебные *.tmpdir-папки; на них вотчер
-    // падал с EBUSY, поэтому игнорируем их целиком.
-    // Polling нужен, потому что fs.watch иногда пропускает атомарные
-    // переименования, и Vite отдаёт устаревший модуль.
     watch: {
       ignored: [/\.tmpdir([\\/]|$)/],
       usePolling: true,
       interval: 150,
     },
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: './src/test/setup.ts',
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 })
