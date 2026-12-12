@@ -1,6 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+// Vitest adds `test` to the Vite config — augment types
+declare module 'vite' {
+  interface UserConfig {
+    test?: Record<string, unknown>
+  }
+}
+
 export default defineConfig({
   plugins: [react()],
   server: {

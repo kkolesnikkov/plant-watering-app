@@ -6,11 +6,13 @@ export const LEGACY_STORAGE_KEY = 'plant-watering:v1'
 
 const STORAGE_KEY_PREFIX = 'plant-watering:v1:'
 
-function storageKeyFor(userId: string): string {
+// Exposed for tests — verifies account isolation
+export function storageKeyFor(userId: string): string {
   return `${STORAGE_KEY_PREFIX}${userId}`
 }
 
-function historyKeyFor(userId: string): string {
+// Exposed for tests — verifies account isolation
+export function historyKeyFor(userId: string): string {
   return `plant-watering:history:v1:${userId}`
 }
 

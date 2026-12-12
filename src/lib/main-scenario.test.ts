@@ -114,7 +114,6 @@ describe('edge-case: два аккаунта не видят данные дру
     expect(user2).not.toBeNull()
     expect(user2!.email).toBe(email2)
 
-    const key = storageKeyFor(userId2)
     const plant: Plant = {
       id: makeId(),
       name: 'Растение User2',
