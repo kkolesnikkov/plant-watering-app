@@ -265,7 +265,7 @@ function PlantsApp({ userId, onLogout }: PlantsAppProps) {
 }
 
 export default function App() {
-  const { user, login, register, logout } = useAuth()
+  const { user, login, register, logout, googleLogin } = useAuth()
   const [showIntro, setShowIntro] = useState(true)
 
   useEffect(() => {
@@ -295,6 +295,7 @@ export default function App() {
             initialMode={hasAccounts() ? 'login' : 'register'}
             onLogin={login}
             onRegister={register}
+            onGoogleLogin={googleLogin}
           />
         </motion.div>
       </AnimatePresence>

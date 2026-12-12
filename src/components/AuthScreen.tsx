@@ -1,4 +1,5 @@
 import { Button, PasswordInput, TextInput } from '@carbon/react'
+import { Login } from '@carbon/icons-react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
@@ -9,17 +10,19 @@ type Props = {
   initialMode: Mode
   onLogin: (email: string, password: string) => Promise<void>
   onRegister: (email: string, password: string) => Promise<void>
+  onGoogleLogin: () => Promise<void>
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export function AuthScreen({ initialMode, onLogin, onRegister }: Props) {
+export function AuthScreen({ initialMode, onLogin, onRegister, onGoogleLogin }: Props) {
   const [mode, setMode] = useState<Mode>(initialMode)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [googleBusy, setGoogleBusy] = useState(false)
 
   const isRegister = mode === 'register'
 
@@ -62,6 +65,18 @@ export function AuthScreen({ initialMode, onLogin, onRegister }: Props) {
     }
   }
 
+  async function handleGoogleLogin() {
+    setError(null)
+    setGoogleBusy(true)
+    try {
+      await onGoogleLogin()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось войти через Google.')
+    } finally {
+      setGoogleBusy(false)
+    }
+  }
+
   return (
     <main className="auth">
       <motion.div
@@ -86,11 +101,34 @@ export function AuthScreen({ initialMode, onLogin, onRegister }: Props) {
             transition={{ duration: 0.25, delay: 0.05 }}
           >
             {isRegister
-              ? 'Создайте локальный аккаунт — растения останутся в этом браузере.'
+              ? 'Создайте аккаунт — растения останутся в этом браузере.'
               : 'Войдите, чтобы вернуться к своим растениям.'}
           </motion.p>
         </header>
 
+        {/* ── Google Sign-In ── */}
+        <div className="auth__divider">
+          <span>или</span>
+        </div>
+
+        <motion.div
+          className="auth__google-btn"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.25 }}
+        >
+          <Button
+            kind="secondary"
+            className="auth__google"
+            onClick={handleGoogleLogin}
+            disabled={googleBusy}
+            renderIcon={() => <Login size={16} />}
+          >
+            {googleBusy ? 'Входим…' : 'Войти через Google'}
+          </Button>
+        </motion.div>
+
+        {/* ── Email / Password Form ── */}
         <motion.form
           className="auth__form"
           noValidate

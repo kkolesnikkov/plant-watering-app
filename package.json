@@ -13,6 +13,7 @@
     "@carbon/icons-react": "^11.92.0",
     "@carbon/react": "^1.120.0",
     "@fontsource/inter": "5.3.0",
+    "@supabase/supabase-js": "^2.75.0",
     "framer-motion": "^12.43.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

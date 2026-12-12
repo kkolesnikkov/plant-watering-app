@@ -1,5 +1,6 @@
 import type { AuthUser } from '../types'
 import { makeId } from './id'
+import { supabase } from './supabase'
 
 const AUTH_KEY = 'plant-watering:auth:v1'
 const SESSION_KEY = 'plant-watering:session:v1'
@@ -186,6 +187,7 @@ export async function registerUser(email: string, password: string): Promise<Aut
     salt,
     iterations,
     createdAt: new Date().toISOString(),
+    provider: 'local',
   }
 
   saveStore({ users: [...store.users, user] })
@@ -211,4 +213,76 @@ export function logoutUser(): void {
   } catch {
     // ignore
   }
+}
+
+// ---------------------------------------------------------------------------
+// Supabase Auth helpers
+// ---------------------------------------------------------------------------
+
+export type SupabaseAuthResult = {
+  email: string
+  userId: string
+  provider: 'google'
+}
+
+/**
+ * Sign in with Google via Supabase OAuth.
+ * Opens a new window for the Google consent flow.
+ */
+export async function supabaseSignIn(): Promise<SupabaseAuthResult> {
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: window.location.origin + window.location.pathname,
+    },
+  })
+
+  if (error) {
+    throw new AuthError(error.message)
+  }
+
+  // After Google consent the browser redirects back —
+  // nothing more to do here; the redirect will re-run this module.
+  return { email: '', userId: '', provider: 'google' }
+}
+
+/**
+ * Called on page load after a potential OAuth redirect.
+ * Returns a local-style AuthUser if a Supabase session exists,
+ * or null.  Creates a synthetic user so the rest of the app
+ * doesn't need to know about Supabase.
+ */
+export async function checkSupabaseSession(): Promise<AuthUser | null> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession()
+  if (!session) return null
+
+  const profile = session.user
+
+  // Build a synthetic AuthUser backed by Supabase Auth.
+  // The real credentials live in Supabase; we just need a local
+  // shape so usePlants / PlantsApp can read user.id & email.
+  const user: AuthUser = {
+    id: profile.id,
+    email: profile.email ?? '',
+    passwordHash: '',
+    salt: '',
+    iterations: 0,
+    createdAt: profile.created_at ?? new Date().toISOString(),
+    provider: 'google',
+  }
+
+  // Save session locally so currentUser() also works for local users
+  saveSession(user.id)
+  return user
+}
+
+/**
+ * Sign out from Supabase (used when user clicks the logout button
+ * and they authenticated via Google).
+ */
+export async function supabaseSignOut(): Promise<void> {
+  await supabase.auth.signOut()
+  logoutUser()
 }

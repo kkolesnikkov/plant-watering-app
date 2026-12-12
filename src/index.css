@@ -1397,6 +1397,37 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   line-height: 1.4;
 }
 
+/* ── Google Sign-In ─────────────────────────────────────── */
+
+.auth__divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.auth__divider::before,
+.auth__divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.auth__google-btn {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.auth__google .cds--btn__contents {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ── Plant autocomplete ─────────────────────────────────── */
 
 .plant-autocomplete {

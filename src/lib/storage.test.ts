@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import {
   seedPlants,
-  StorageQuotaError,
   loadOrInitPlants,
   loadOrInitHistory,
   loadPlants,
   savePlants,
 } from './storage'
-import { storageKeyFor, historyKeyFor } from './storage'
 import { makeId } from './id'
 import type { Plant } from '../types'
 

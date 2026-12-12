@@ -16,6 +16,8 @@ export type AuthUser = {
   salt: string
   iterations: number
   createdAt: string
+  /** 'local' | 'google' — how the user authenticated */
+  provider?: 'local' | 'google'
 }
 
 export type WateringEvent = {

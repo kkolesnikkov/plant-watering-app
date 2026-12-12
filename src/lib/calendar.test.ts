@@ -7,7 +7,6 @@ import {
   getCalendarEvents,
 } from './calendar'
 import type { Plant, WateringEvent } from '../types'
-import { makeId } from './id'
 
 describe('monthKey', () => {
   it('форматирует YYYY-MM без ведущего нуля в месяце', () => {
