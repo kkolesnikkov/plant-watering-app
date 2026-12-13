@@ -213,8 +213,8 @@ select,
 
 .card__photo {
   flex: 0 0 auto;
-  width: 144px;
-  height: 144px;
+  width: 96px;
+  height: 96px;
   border-radius: 0;
   background: var(--surface-raised);
   display: grid;
@@ -783,8 +783,8 @@ select,
 .photo-preview {
   display: grid;
   place-items: center;
-  width: 144px;
-  height: 144px;
+  width: 96px;
+  height: 96px;
   border-radius: 0;
   background: var(--surface-raised);
   overflow: hidden;
