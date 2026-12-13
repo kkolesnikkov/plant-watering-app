@@ -106,6 +106,7 @@ export function loadOrInitPlants(userId: string): Plant[] {
     } catch {
       // Если места нет, данные остаются в старом ключе; ошибку покажет usePlants.
     }
+    markSeeded()  // legacy-данные считаются «уже посеянными»
     return legacy
   }
 
