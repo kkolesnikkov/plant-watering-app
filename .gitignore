@@ -8,6 +8,11 @@ dist
 # Environment files
 .env
 .env.local
+!.env.example
+
+# Test artifacts
+test-results/
+playwright-report/
 
 # Archives & submissions
 *.zip
@@ -17,3 +22,5 @@ dist
 
 # Original project folder
 идз-1. колесников
+
+??????-1.md

@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test'
  * Запуск:
  *   $env:SMOKE_BASE_URL="https://kkolesnikkov.github.io/plant-watering-app/"
  *   $env:SMOKE_TEST_EMAIL="smoke@test.plant"
- *   $env:SMOKE_TEST_PASSWORD="testpassword123"
+ *   $env:SMOKE_TEST_PASSWORD="<your-password>"
  *   pnpm exec playwright test --headed
  */
 

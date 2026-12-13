@@ -13,6 +13,7 @@ type AuthStore = {
 type Session = {
   userId: string
   createdAt: string
+  expiresAt: string
 }
 
 export class AuthError extends Error {
@@ -59,7 +60,7 @@ function saveStore(store: AuthStore): void {
   }
 }
 
-function loadSession(): Session | null {
+export function loadSession(): Session | null {
   try {
     const raw = window.localStorage.getItem(SESSION_KEY)
     if (!raw) return null
@@ -67,17 +68,33 @@ function loadSession(): Session | null {
     if (typeof parsed !== 'object' || parsed === null) return null
     const session = parsed as Record<string, unknown>
     if (typeof session.userId !== 'string') return null
-    return { userId: session.userId, createdAt: String(session.createdAt ?? '') }
+
+    const createdAt = String(session.createdAt ?? '')
+    let expiresAt: string | undefined = session.expiresAt
+      ? String(session.expiresAt)
+      : undefined
+
+    // Back-compat: sessions without expiresAt expire after createdAt + 30 days
+    if (!expiresAt) {
+      expiresAt = new Date(new Date(createdAt).getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    }
+
+    // Reject expired sessions
+    if (new Date() > new Date(expiresAt)) return null
+
+    return { userId: String(session.userId), createdAt, expiresAt }
   } catch {
     return null
   }
 }
 
-function saveSession(userId: string): void {
+export function saveSession(userId: string): void {
   try {
+    const now = new Date()
+    const expiresAt = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000).toISOString()
     window.localStorage.setItem(
       SESSION_KEY,
-      JSON.stringify({ userId, createdAt: new Date().toISOString() }),
+      JSON.stringify({ userId, createdAt: now.toISOString(), expiresAt }),
     )
   } catch {
     throw new AuthError('Не удалось сохранить сессию: нет места в браузере')
@@ -139,12 +156,14 @@ async function hashPassword(password: string): Promise<{
   }
 }
 
-async function verifyPassword(password: string, user: AuthUser): Promise<boolean> {
+export async function verifyPassword(password: string, user: AuthUser): Promise<boolean> {
   const expected = base64ToBytes(user.passwordHash)
   const actual = await deriveHash(password, base64ToBytes(user.salt), user.iterations)
   if (expected.length !== actual.length) return false
   let difference = 0
-  for (let i = 0; i < expected.length; i += 1) difference |= expected[i] ^ actual[i]
+  for (let i = 0; i < expected.length; i += 1) {
+    difference |= expected[i] ^ actual[i]
+  }
   return difference === 0
 }
 
@@ -159,6 +178,14 @@ export function hasAccounts(): boolean {
 export function currentUser(): AuthUser | null {
   const session = loadSession()
   if (!session) return null
+  if (new Date() > new Date(session.expiresAt)) {
+    try {
+      window.localStorage.removeItem(SESSION_KEY)
+    } catch {
+      // ignore
+    }
+    return null
+  }
   const user = loadStore().users.find((item) => item.id === session.userId)
   if (!user) {
     try {
@@ -230,6 +257,7 @@ export type SupabaseAuthResult = {
  * Opens a new window for the Google consent flow.
  */
 export async function supabaseSignIn(): Promise<SupabaseAuthResult> {
+  if (!supabase) throw new AuthError('OAuth не настроен')
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
@@ -253,6 +281,7 @@ export async function supabaseSignIn(): Promise<SupabaseAuthResult> {
  * doesn't need to know about Supabase.
  */
 export async function checkSupabaseSession(): Promise<AuthUser | null> {
+  if (!supabase) return null
   const {
     data: { session },
   } = await supabase.auth.getSession()
@@ -283,6 +312,6 @@ export async function checkSupabaseSession(): Promise<AuthUser | null> {
  * and they authenticated via Google).
  */
 export async function supabaseSignOut(): Promise<void> {
-  await supabase.auth.signOut()
+  if (supabase) await supabase.auth.signOut()
   logoutUser()
 }
