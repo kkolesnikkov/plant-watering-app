@@ -106,28 +106,6 @@ export function AuthScreen({ initialMode, onLogin, onRegister, onGoogleLogin }: 
           </motion.p>
         </header>
 
-        {/* ── Google Sign-In ── */}
-        <div className="auth__divider">
-          <span>или</span>
-        </div>
-
-        <motion.div
-          className="auth__google-btn"
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15, duration: 0.25 }}
-        >
-          <Button
-            kind="secondary"
-            className="auth__google"
-            onClick={handleGoogleLogin}
-            disabled={googleBusy}
-            renderIcon={() => <Login size={16} />}
-          >
-            {googleBusy ? 'Входим…' : 'Войти через Google'}
-          </Button>
-        </motion.div>
-
         {/* ── Email / Password Form ── */}
         <motion.form
           className="auth__form"
@@ -209,6 +187,28 @@ export function AuthScreen({ initialMode, onLogin, onRegister, onGoogleLogin }: 
             </Button>
           </motion.div>
         </motion.form>
+
+        {/* ── Google Sign-In ── */}
+        <div className="auth__divider">
+          <span>или</span>
+        </div>
+
+        <motion.div
+          className="auth__google-btn"
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.25 }}
+        >
+          <Button
+            kind="secondary"
+            className="auth__google"
+            onClick={handleGoogleLogin}
+            disabled={googleBusy}
+            renderIcon={() => <Login size={16} />}
+          >
+            {googleBusy ? 'Входим…' : 'Войти через Google'}
+          </Button>
+        </motion.div>
 
         <motion.button
           type="button"
