@@ -19,26 +19,38 @@ if (!email || !password || !SMOKE_BASE_URL) {
 // ─── helpers ───────────────────────────────────────────────────────
 
 /**
- * Register a new account and wait for the main app to load.
+ * Register a new account and wait for "Добавить растение" (add-plant FAB) to appear.
+ *
+ * Mode-agnostic: works regardless of whether the auth form starts
+ * in login or register mode (on prod it starts in register mode).
  *
  * Carbon TextInput/PasswordInput use explicit `id` on the underlying <input>.
  * We target those ids directly (stable, never change).
  */
 async function register(page: any) {
-  // 1. Switch to register mode (starts in login mode by default)
-  await page.getByRole('button', { name: 'Нет аккаунта? Создать' }).click()
-  // 2. Fill email
+  // 1. Navigate and wait for the email field
+  await page.goto('./')
+  await expect(page.locator('#auth-email')).toBeVisible({ timeout: 20_000 })
+
+  // 2. If #auth-password-confirm is not visible → switch to register mode
+  //    isVisible() is synchronous, so we use waitFor({ state: 'visible' }) to actually wait.
+  const confirm = page.locator('#auth-password-confirm')
+  const inRegisterMode = await confirm.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)
+  if (!inRegisterMode) {
+    await page.getByRole('button', { name: /Нет аккаунта\? Создать/ }).click()
+    await expect(confirm).toBeVisible({ timeout: 20_000 })
+  }
+
+  // 3. Fill the three registration fields
   await page.fill('#auth-email', email)
-  // 3. Fill password
   await page.fill('#auth-password', password)
-  // 4. Fill confirm password (appears after switching to register mode)
   await page.fill('#auth-password-confirm', password)
-  // 5. Click register button
+
+  // 4. Click the registration submit button
   await page.getByRole('button', { name: 'Создать аккаунт' }).click()
-  // 6. Wait for auth screen to disappear (PBKDF2 takes ~1-2s)
-  await expect(page.locator('main.auth')).toBeHidden({ timeout: 30_000 })
-  // 7. Wait for main app header
-  await expect(page.locator('.app__header .app__title')).toBeVisible({ timeout: 10_000 })
+
+  // 5. Wait for "Добавить растение" FAB (indicates the app is ready)
+  await expect(page.locator('button.add-plant-btn')).toBeVisible({ timeout: 20_000 })
 }
 
 // ─── tests ─────────────────────────────────────────────────────────
