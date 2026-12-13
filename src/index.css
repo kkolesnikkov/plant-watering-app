@@ -1373,7 +1373,7 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
 }
 
 .auth__switch {
-  align-self: flex-start;
+  display: block;
   padding: 0;
   border: 0;
   background: none;
@@ -1385,7 +1385,12 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-  width: max-content;
+  margin: 0;
+  width: 100%;
+}
+
+.auth__switch .cds--btn__contents {
+  text-align: left;
 }
 
 .auth__switch:hover {
