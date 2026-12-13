@@ -70,9 +70,29 @@ export function savePlants(userId: string, plants: Plant[]): void {
   }
 }
 
-/**
- * Первый вход забирает данные старого безаккаунтного формата
+/** Демо-данные первого запуска приложения (не каждого аккаунта). */
+const SEED_MARKER_KEY = 'plant-watering:seeded:v1'
+
+function hasAlreadySeeded(): boolean {
+  try {
+    return !!window.localStorage.getItem(SEED_MARKER_KEY)
+  } catch {
+    return false
+  }
+}
+
+function markSeeded(): void {
+  try {
+    window.localStorage.setItem(SEED_MARKER_KEY, '1')
+  } catch {
+    // ignore
+  }
+}
+
+/** Первый вход забирает данные старого безаккаунтного формата
  * (`plant-watering:v1`), чтобы обновление не потеряло растения.
+ * Демо-данные подставляются только при первом запуске приложения,
+ * а не при каждом новом аккаунте.
  */
 export function loadOrInitPlants(userId: string): Plant[] {
   const existing = loadPlants(userId)
@@ -89,13 +109,19 @@ export function loadOrInitPlants(userId: string): Plant[] {
     return legacy
   }
 
-  const seeded = seedPlants()
-  try {
-    savePlants(userId, seeded)
-  } catch {
-    // Ошибку покажет usePlants при следующем сохранении.
+  if (!hasAlreadySeeded()) {
+    const seeded = seedPlants()
+    markSeeded()
+    try {
+      savePlants(userId, seeded)
+    } catch {
+      // Ошибку покажет usePlants при следующем сохранении.
+    }
+    return seeded
   }
-  return seeded
+
+  // Не первый запуск — пустой список
+  return []
 }
 
 function isWateringEvent(value: unknown): value is WateringEvent {
