@@ -1385,6 +1385,7 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
+  width: max-content;
 }
 
 .auth__switch:hover {
@@ -1409,6 +1410,8 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   margin: 20px 0 12px;
   color: var(--muted);
   font-size: 12px;
+  width: 100%;
+  max-width: 360px;
 }
 
 .auth__divider::before,
@@ -1416,7 +1419,7 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   content: '';
   flex: 1;
   height: 1px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 .auth__google-btn {
