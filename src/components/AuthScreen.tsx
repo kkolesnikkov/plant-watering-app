@@ -101,7 +101,7 @@ export function AuthScreen({ initialMode, onLogin, onRegister, onGoogleLogin }: 
             transition={{ duration: 0.25, delay: 0.05 }}
           >
             {isRegister
-              ? 'Создайте аккаунт — растения останутся в этом браузере.'
+              ? 'Создайте аккаунт —\nрастения останутся в этом браузере.'
               : 'Войдите, чтобы вернуться к своим растениям.'}
           </motion.p>
         </header>
