@@ -150,3 +150,49 @@ test.describe('Smoke — water plant', () => {
     await expect(card).toHaveClass(/card--upcoming/)
   })
 })
+
+test.describe('Smoke — account isolation (account A / account B)', () => {
+  test('account A sees seed data, account B sees empty list', async ({ page }) => {
+    const timestamp = Date.now()
+    const emailB = `b-${timestamp}@example.test`
+
+    // ── Account A: register and verify seed data ──
+    await page.goto('./')
+    await expect(page.locator('#auth-email')).toBeVisible({ timeout: 20_000 })
+
+    // Fill account A credentials
+    await page.fill('#auth-email', email)
+    await page.fill('#auth-password', password)
+    await page.fill('#auth-password-confirm', password)
+    await page.getByRole('button', { name: 'Создать аккаунт' }).click()
+    await expect(page.locator('button.add-plant-btn')).toBeVisible({ timeout: 20_000 })
+
+    // Verify seed plants visible
+    await expect(page.locator('.app__header .app__title')).toContainText('График полива')
+    const seedCardsA = page.locator('.card')
+    await expect(seedCardsA).toHaveCount(4)
+
+    // ── Logout ──
+    await page.getByRole('button', { name: 'Выйти' }).click()
+    await expect(page.locator('.auth')).toBeVisible({ timeout: 10_000 })
+
+    // ── Account B: register and verify empty list ──
+    // Ensure we're in register mode
+    const confirmB = page.locator('#auth-password-confirm')
+    const inRegB = await confirmB.isVisible({ timeout: 2_000 }).catch(() => false)
+    if (!inRegB) {
+      await page.getByRole('button', { name: /Нет аккаунта\? Создать/ }).click()
+      await expect(confirmB).toBeVisible({ timeout: 20_000 })
+    }
+
+    await page.fill('#auth-email', emailB)
+    await page.fill('#auth-password', password)
+    await page.fill('#auth-password-confirm', password)
+    await page.getByRole('button', { name: 'Создать аккаунт' }).click()
+    await expect(page.locator('button.add-plant-btn')).toBeVisible({ timeout: 20_000 })
+
+    // Account B should see 0 plants (no seed data for new accounts)
+    const seedCardsB = page.locator('.card')
+    await expect(seedCardsB).toHaveCount(0)
+  })
+})
