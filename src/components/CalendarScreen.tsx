@@ -166,7 +166,7 @@ export function CalendarScreen({ plants, history, today, onBack }: Props) {
         ))}
       </div>
 
-      <div className="cal-grid" role="grid" aria-label={`Календарь, ${monthTitle(month)}`}>
+      <div className="cal-grid" aria-label={`Календарь, ${monthTitle(month)}`}>
         {grid.map((date) => {
           const dayEvents = eventsByDate.get(date) ?? []
           const parsed = parseISO(date)
@@ -182,13 +182,16 @@ export function CalendarScreen({ plants, history, today, onBack }: Props) {
             .filter(Boolean)
             .join(' ')
 
+          const monthName = monthTitle(month)
+
           return (
             <button
               key={date}
               type="button"
               className={classNames}
-              aria-label={`${parsed.getDate()} ${monthTitle(month)}, поливов: ${dayEvents.length}`}
+              aria-label={`${parsed.getDate()} ${monthName}, поливов: ${dayEvents.length}`}
               aria-pressed={isSelected}
+              aria-current={isToday ? 'date' : undefined}
               onClick={() => selectDay(date)}
             >
               <span className="cal-day__num">{parsed.getDate()}</span>

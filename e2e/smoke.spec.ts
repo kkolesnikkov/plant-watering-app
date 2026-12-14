@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { register } from './helpers'
 
 /**
  * e2e/smoke.spec.ts — Smoke-тесты Plant Watering App.
@@ -10,47 +11,10 @@ import { test, expect } from '@playwright/test'
  *   pnpm exec playwright test --headed
  */
 
-const { SMOKE_TEST_EMAIL: email, SMOKE_TEST_PASSWORD: password, SMOKE_BASE_URL } = process.env
+const { SMOKE_BASE_URL } = process.env
 
-if (!email || !password || !SMOKE_BASE_URL) {
-  throw new Error('Missing SMOKE_* env vars — set SMOKE_TEST_EMAIL, SMOKE_TEST_PASSWORD, SMOKE_BASE_URL')
-}
-
-// ─── helpers ───────────────────────────────────────────────────────
-
-/**
- * Register a new account and wait for "Добавить растение" (add-plant FAB) to appear.
- *
- * Mode-agnostic: works regardless of whether the auth form starts
- * in login or register mode (on prod it starts in register mode).
- *
- * Carbon TextInput/PasswordInput use explicit `id` on the underlying <input>.
- * We target those ids directly (stable, never change).
- */
-async function register(page: any) {
-  // 1. Navigate and wait for the email field
-  await page.goto('./')
-  await expect(page.locator('#auth-email')).toBeVisible({ timeout: 20_000 })
-
-  // 2. If #auth-password-confirm is not visible → switch to register mode
-  //    isVisible() is synchronous, so we use waitFor({ state: 'visible' }) to actually wait.
-  const confirm = page.locator('#auth-password-confirm')
-  const inRegisterMode = await confirm.waitFor({ state: 'visible', timeout: 2000 }).then(() => true, () => false)
-  if (!inRegisterMode) {
-    await page.getByRole('button', { name: /Нет аккаунта\? Создать/ }).click()
-    await expect(confirm).toBeVisible({ timeout: 20_000 })
-  }
-
-  // 3. Fill the three registration fields
-  await page.fill('#auth-email', email)
-  await page.fill('#auth-password', password)
-  await page.fill('#auth-password-confirm', password)
-
-  // 4. Click the registration submit button
-  await page.getByRole('button', { name: 'Создать аккаунт' }).click()
-
-  // 5. Wait for "Добавить растение" FAB (indicates the app is ready)
-  await expect(page.locator('button.add-plant-btn')).toBeVisible({ timeout: 20_000 })
+if (!SMOKE_BASE_URL) {
+  throw new Error('Missing SMOKE_BASE_URL — set SMOKE_BASE_URL')
 }
 
 // ─── tests ─────────────────────────────────────────────────────────
@@ -153,19 +117,10 @@ test.describe('Smoke — water plant', () => {
 
 test.describe('Smoke — account isolation (account A / account B)', () => {
   test('account A sees seed data, account B sees empty list', async ({ page }) => {
-    const timestamp = Date.now()
-    const emailB = `b-${timestamp}@example.test`
 
     // ── Account A: register and verify seed data ──
     await page.goto('./')
-    await expect(page.locator('#auth-email')).toBeVisible({ timeout: 20_000 })
-
-    // Fill account A credentials
-    await page.fill('#auth-email', email)
-    await page.fill('#auth-password', password)
-    await page.fill('#auth-password-confirm', password)
-    await page.getByRole('button', { name: 'Создать аккаунт' }).click()
-    await expect(page.locator('button.add-plant-btn')).toBeVisible({ timeout: 20_000 })
+    await register(page)
 
     // Verify seed plants visible
     await expect(page.locator('.app__header .app__title')).toContainText('График полива')
@@ -177,19 +132,8 @@ test.describe('Smoke — account isolation (account A / account B)', () => {
     await expect(page.locator('.auth')).toBeVisible({ timeout: 10_000 })
 
     // ── Account B: register and verify empty list ──
-    // Ensure we're in register mode
-    const confirmB = page.locator('#auth-password-confirm')
-    const inRegB = await confirmB.isVisible({ timeout: 2_000 }).catch(() => false)
-    if (!inRegB) {
-      await page.getByRole('button', { name: /Нет аккаунта\? Создать/ }).click()
-      await expect(confirmB).toBeVisible({ timeout: 20_000 })
-    }
-
-    await page.fill('#auth-email', emailB)
-    await page.fill('#auth-password', password)
-    await page.fill('#auth-password-confirm', password)
-    await page.getByRole('button', { name: 'Создать аккаунт' }).click()
-    await expect(page.locator('button.add-plant-btn')).toBeVisible({ timeout: 20_000 })
+    const emailB = `b-${Date.now()}@example.test`
+    await register(page, emailB, process.env.SMOKE_TEST_PASSWORD!)
 
     // Account B should see 0 plants (no seed data for new accounts)
     const seedCardsB = page.locator('.card')

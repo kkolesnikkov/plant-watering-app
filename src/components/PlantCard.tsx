@@ -38,8 +38,10 @@ export function PlantCard({ plant, status, onWater, onEdit }: Props) {
         type="button"
         className="card__main"
         onClick={onEdit}
-        aria-label={name ? `Редактировать: ${name}` : 'Редактировать растение'}
       >
+        <span className="sr-only">
+          {name ? `Редактировать: ${name}` : 'Редактировать растение'}
+        </span>
         <span className="card__photo" aria-hidden="true">
           {plant.photo?.startsWith('data:image/') ? (
             <img src={plant.photo} alt="" />
