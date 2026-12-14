@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AuthScreen } from './components/AuthScreen'
 import { CalendarScreen } from './components/CalendarScreen'
+import { ExportMenu } from './components/ExportMenu'
 import { IntroLoadingScreen } from './components/IntroLoadingScreen'
 import { PlantCard } from './components/PlantCard'
 import { PlantSheet } from './components/PlantSheet'
@@ -43,6 +44,7 @@ function PlantsApp({ userId, onLogout }: PlantsAppProps) {
     waterPlants,
     undoWater,
     restorePlant,
+    replaceData,
   } = usePlants(userId)
   const [sheet, setSheet] = useState<SheetState>(null)
   const [view, setView] = useState<View>('list')
@@ -103,6 +105,13 @@ function PlantsApp({ userId, onLogout }: PlantsAppProps) {
     })
   }
 
+  function handleImportData(newPlants: Plant[], newHistory: WateringEvent[]) {
+    replaceData(newPlants, newHistory)
+    showUndo(`Импортировано ${newPlants.length} растений`, () => {
+      // No undo for import — data could be very different
+    })
+  }
+
   if (view === 'calendar') {
     return (
       <>
@@ -157,6 +166,13 @@ function PlantsApp({ userId, onLogout }: PlantsAppProps) {
                   ) : (
                     <Tag type="green">Всё полито</Tag>
                   ))}
+                {plants.length > 0 && (
+                  <ExportMenu
+                    plants={plants}
+                    history={history}
+                    onImportData={handleImportData}
+                  />
+                )}
                 <Button
                   kind="ghost"
                   size="lg"

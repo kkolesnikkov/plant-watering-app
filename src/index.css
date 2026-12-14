@@ -967,6 +967,26 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   background: var(--surface-raised);
 }
 
+/* Fix: flatpickr .dayContainer has justify-content:"space-around" which
+   distributes ALL 42 day cells (6 rows) evenly across the container,
+   breaking weekday↔column alignment. Use CSS grid with 7 equal columns
+   so every day cell aligns precisely under its weekday label. */
+body .flatpickr-calendar .dayContainer,
+body .flatpickr-calendar.open .dayContainer {
+  display: grid !important;
+  grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: repeat(6, auto);
+  line-height: 34px;
+}
+
+/* Ensure .flatpickr-days is a flex container so day cells lay out
+   as flex children with correct wrapping into 7-column rows. */
+body .flatpickr-calendar .flatpickr-days,
+body .flatpickr-calendar.open .flatpickr-days {
+  display: flex !important;
+  min-width: 0;
+}
+
 .calendar {
   display: flex;
   flex-direction: column;
@@ -1654,4 +1674,67 @@ body .flatpickr-calendar.open .flatpickr-innerContainer {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ─── Export / Import ─── */
+
+.import-confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.import-confirm-dialog {
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  outline: none;
+}
+
+.import-confirm-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.import-confirm-dialog__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+.import-confirm-dialog__text {
+  margin: 12px 0 0;
+  color: #c0c0c0;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+.import-confirm-dialog__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.import-confirm-dialog__actions .cds--btn {
+  flex: 1 1 0;
+  min-height: 48px;
+  padding-inline: 16px;
+  justify-content: center;
 }

@@ -173,6 +173,11 @@ export function usePlants(userId: string) {
     })
   }, [])
 
+  const replaceData = useCallback((newPlants: Plant[], newHistory: WateringEvent[]) => {
+    setPlants(newPlants)
+    setHistory(newHistory)
+  }, [])
+
   return {
     plants,
     history,
