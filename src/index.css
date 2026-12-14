@@ -1738,3 +1738,37 @@ body .flatpickr-calendar.open .flatpickr-days {
   padding-inline: 16px;
   justify-content: center;
 }
+
+/* ─── iOS Safari: prevent auto-zoom on input focus ────────────────────
+   iOS Safari zooms the page when any input has font-size < 16px.
+   Carbon TextInput / PasswordInput / NumberInput / DatePicker all
+   use 14px by default. Override to 16px on narrow screens.          */
+
+@media (max-width: 480px) {
+  /* Also fix inner number-input buttons text so layout stays tight */
+  .cds--number__input-wrapper .cds--number__increment,
+  .cds--number__input-wrapper .cds--number__decrement {
+    font-size: 16px;
+  }
+}
+
+/* iOS Safari: prevent auto-zoom on input focus — NO media query, always on.
+   Carbon TextInput / PasswordInput / NumberInput / DatePicker use 14px.
+   iOS zooms on focus when font-size < 16px. Using !important to beat Carbon specificity. */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="tel"],
+.cds--text-input,
+.cds--password-input__input,
+.cds--number__input-wrapper input,
+.cds--date-picker__input {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+}
+textarea,
+select {
+  font-size: 16px !important;
+  line-height: 1.5 !important;
+}

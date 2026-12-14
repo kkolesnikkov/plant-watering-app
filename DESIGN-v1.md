@@ -119,7 +119,16 @@ typography:
     fontSize: 12px
     fontWeight: 400
     lineHeight: 1.2
+  input:
+    fontFamily: IBM Plex Sans
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.5
 ```
+
+> Поля ввода используют `fontSize: 16px` на мобильных устройствах, чтобы iOS
+> Safari не приближал страницу при фокусе. iOS Safari автоматически масштабирует
+> страницу, если `font-size` элемента `<input>` или `<textarea>` меньше 16px.
 
 ## Layout
 
@@ -247,13 +256,13 @@ components:
   input:
     backgroundColor: "{colors.field}"
     textColor: "{colors.text-primary}"
-    typography: "{typography.body}"
+    typography: "{typography.input}"
     rounded: "{rounded.none}"
-    height: 40px
+    height: 48px
   textarea:
     backgroundColor: "{colors.field}"
     textColor: "{colors.text-primary}"
-    typography: "{typography.body}"
+    typography: "{typography.input}"
     rounded: "{rounded.none}"
   confirm-delete:
     backgroundColor: "{colors.error-surface}"
@@ -263,7 +272,8 @@ components:
 ```
 
 Поля Carbon: подпись над полем, фон `{colors.field}`, нижняя граница
-`{colors.field-border}`; в фокусе — рамка `{colors.focus}`. Кнопка «Полить»
+`{colors.field-border}`; в фокусе — рамка `{colors.focus}`. Текст внутри полей —
+`fontSize: 16px`, `lineHeight: 1.5`, высота поля — 48 px. Кнопка «Полить»
 у растения «не по сроку» — приглушённая (`button-muted`), но остаётся
 нажимаемой. Дата в карточке — `caption`, под статусом, с днём недели.
 
