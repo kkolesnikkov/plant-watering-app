@@ -1,14 +1,17 @@
 /**
  * Measure flatpickr calendar layout for defect analysis.
- * Run with: pnpm exec playwright test measure-flatpickr.spec.ts --config=playwright.config.ts
+ * Run with: pnpm exec playwright test measure-flatpickr.spec.ts --config=playwright.measure.config.ts
+ * In CI it runs against the deployed SMOKE_BASE_URL.
  */
 import { test, expect } from '@playwright/test'
+
+const BASE_URL = process.env.SMOKE_BASE_URL || 'http://127.0.0.1:5173'
 import { chromium } from 'playwright'
 
 async function measureAtWidth(page: any, vw: number, email: string) {
   // Navigate to the app
   await page.setViewportSize({ width: vw, height: 844 })
-  await page.goto('http://127.0.0.1:5173/')
+  await page.goto(BASE_URL)
 
   // Register first so we can see the plant sheet
   await page.locator('#auth-email').waitFor({ timeout: 10000 })
