@@ -189,5 +189,6 @@ export function usePlants(userId: string) {
     waterPlants,
     undoWater,
     restorePlant,
+    replaceData,
   }
 }

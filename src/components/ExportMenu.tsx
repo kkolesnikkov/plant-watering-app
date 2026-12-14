@@ -1,6 +1,6 @@
 import { Download } from '@carbon/icons-react'
-import { Button, FileUploader, FileUploaderButton, InlineNotification, Menu, MenuItem } from '@carbon/react'
-import { useState, useRef, useCallback } from 'react'
+import { Button, InlineNotification, Menu, MenuItem } from '@carbon/react'
+import { useState, useRef } from 'react'
 import type { Plant, WateringEvent } from '../types'
 import { buildExportData, downloadJSON, parseImportData } from '../lib/export'
 import { buildCalendarICS, downloadICS } from '../lib/ics'
@@ -67,25 +67,22 @@ export function ExportMenu({ plants, history, onImportData }: ExportMenuProps) {
     setImportError(null)
   }
 
+  // Carbon Menu's TS types omit renderIcon in v1.x
+  const menuProps: any = {
+    label: 'Экспорт',
+    renderIcon: Download,
+    iconDescription: 'Экспорт данных',
+    size: 'lg' as const,
+    'aria-label': 'Экспорт данных',
+    style: { minWidth: 40, minHeight: 40 },
+  }
+
   return (
     <>
-      <Menu
-        label="Экспорт"
-        renderIcon={Download}
-        iconDescription="Экспорт данных"
-        size="lg"
-        aria-label="Экспорт данных"
-        style={{ minWidth: 40, minHeight: 40 }}
-      >
-        <MenuItem key="json" onClick={handleExportJSON} disabled={plants.length === 0}>
-          Экспорт JSON
-        </MenuItem>
-        <MenuItem key="ics" onClick={handleExportICS} disabled={plants.length === 0}>
-          Экспорт .ics
-        </MenuItem>
-        <MenuItem key="import" onClick={handleFileClick}>
-          Импорт JSON
-        </MenuItem>
+      <Menu {...menuProps}>
+        <MenuItem label="Экспорт JSON" onClick={handleExportJSON} disabled={plants.length === 0} />
+        <MenuItem label="Экспорт .ics" onClick={handleExportICS} disabled={plants.length === 0} />
+        <MenuItem label="Импорт JSON" onClick={handleFileClick} />
       </Menu>
 
       <input

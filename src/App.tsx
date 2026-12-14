@@ -14,7 +14,7 @@ import { usePlants } from './hooks/usePlants'
 import { useToday } from './hooks/useToday'
 import { hasAccounts } from './lib/auth'
 import { dueCount, daysLeft, getStatus, sortByUrgency } from './lib/schedule'
-import type { PlantFormValues } from './types'
+import type { Plant, PlantFormValues, WateringEvent } from './types'
 
 const INTRO_DURATION = 3000
 
